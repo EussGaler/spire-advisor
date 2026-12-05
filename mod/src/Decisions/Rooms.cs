@@ -64,7 +64,7 @@ public static class CombatDecision
         s_hooks.Begin(state);
         try
         {
-            CombatSeatInfo seat = info.SeatSlot(0, player);
+            CombatSeatInfo seat = info.SeatSlot(d.ActingSeat, player);
             NotReady why = CombatReadiness.Seat(cm, rm, player, true);
             seat.State = why;
             seat.ReadyToEndTurn = why == NotReady.ReadyToEndTurn;
@@ -554,7 +554,7 @@ public static class RoomDecisions
     }
 
     /// <summary>SpireHost.Driver.Rooms/Treasure.cs TreasureHandler.Step, the three pages of a single seat.</summary>
-    public static void Treasure(TreasureRoom room, TreasurePhase page, IReadOnlyList<RelicModel> relics, bool finished, TreasureContext context, Decision d)
+    public static void Treasure(TreasureRoom room, TreasurePhase page, IReadOnlyList<RelicModel> relics, bool finished, TreasureContext context, Decision d, bool multiplayer = false)
     {
         context.Room = room;
         context.Finished = finished;
@@ -575,7 +575,10 @@ public static class RoomDecisions
         {
             d.Add(Verb.ChooseOption, 0, GameRef.OfTreasureRelic(relics[i], i));
         }
-        d.Add(Verb.Skip, 0);
+        if (!multiplayer)
+        {
+            d.Add(Verb.Skip, 0);
+        }
     }
 
     /// <summary>

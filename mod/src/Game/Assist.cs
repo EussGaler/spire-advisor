@@ -55,7 +55,7 @@ public static class Assist
 
     public static void Apply(Decision d, int index)
     {
-        if (Running)
+        if (MultiplayerDisplay.IsMultiplayer(d.Episode?.Run) || MultiplayerDisplay.Active || Running)
         {
             return;
         }
@@ -157,6 +157,10 @@ public static class Assist
         for (int i = 0; i < n; i++)
         {
             await t.ToSignal(t, SceneTree.SignalName.ProcessFrame);
+            if (MultiplayerDisplay.Active)
+            {
+                throw new OperationCanceledException("Multiplayer is display-only");
+            }
         }
     }
 
@@ -364,6 +368,10 @@ public static class Assist
 
     private static async Task<bool> Perform(DecisionKind kind, LegalAction a, object? context)
     {
+        if (MultiplayerDisplay.Active)
+        {
+            return false;
+        }
         RunManager rm = RunManager.Instance;
         switch (a.Verb)
         {

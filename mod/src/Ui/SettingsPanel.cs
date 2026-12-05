@@ -4,6 +4,7 @@ using Godot;
 using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using SpireAdvisor.Decisions;
+using MultiplayerDisplay = SpireAdvisor.Game.MultiplayerDisplay;
 using SpireAdvisor.Net;
 
 namespace SpireAdvisor.Ui;
@@ -246,7 +247,7 @@ public sealed class SettingsPanel
 
         AddTogglePill(toggleRow1, zh ? $"自动爬塔 ({cfg.AutoplayKey})" : $"Auto-Play ({cfg.AutoplayKey})",
             _getAutoplayEnabled,
-            v => { _setAutoplayEnabled(v); Changed?.Invoke(); });
+            v => { _setAutoplayEnabled(v); Changed?.Invoke(); }, () => !MultiplayerDisplay.Active);
 
         AddTogglePill(toggleRow1, zh ? $"画面高亮 ({cfg.HighlightKey})" : $"Highlights ({cfg.HighlightKey})",
             () => _cfg.HighlightEnabled,
@@ -254,7 +255,7 @@ public sealed class SettingsPanel
 
         AddTogglePill(toggleRow1, zh ? $"单步辅助 ({cfg.AssistKey})" : $"Assist ({cfg.AssistKey})",
             () => _cfg.AssistClickEnabled,
-            v => { _cfg.AssistClickEnabled = v; NotifyChanged(immediateSave: true); });
+            v => { _cfg.AssistClickEnabled = v; NotifyChanged(immediateSave: true); }, () => !MultiplayerDisplay.Active);
 
         HBoxContainer toggleRow2 = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         toggleRow2.AddThemeConstantOverride("separation", (int)(8 * _scale));
@@ -262,7 +263,7 @@ public sealed class SettingsPanel
 
         AddTogglePill(toggleRow2, zh ? "结算后自动开新局" : "Auto-Restart After Run",
             () => _cfg.AutoplayAutoRestart,
-            v => { _cfg.AutoplayAutoRestart = v; NotifyChanged(immediateSave: true); });
+            v => { _cfg.AutoplayAutoRestart = v; NotifyChanged(immediateSave: true); }, () => !MultiplayerDisplay.Active);
 
         AddTogglePill(toggleRow2, zh ? "自动运行时后台保活" : "Background Keep-Alive",
             () => _cfg.BackgroundKeepAlive,
@@ -796,7 +797,7 @@ public sealed class SettingsPanel
         };
     }
 
-    private void AddTogglePill(Control parent, string label, Func<bool> getter, Action<bool> setter)
+    private void AddTogglePill(Control parent, string label, Func<bool> getter, Action<bool> setter, Func<bool>? enabled = null)
     {
         Button b = MakeButton(parent, label, 12, new Color(1f, 1f, 1f, 0.06f), new Color(Hud.Gold, 0.35f), Hud.Cream);
         b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -808,7 +809,9 @@ public sealed class SettingsPanel
 
         void Sync()
         {
-            bool on = getter();
+            b.Disabled = enabled != null && !enabled();
+            b.TooltipText = b.Disabled ? (Labels.Chinese ? "多人模式只显示胜率和推荐，不执行操作" : "Multiplayer displays advice only; actions are disabled") : "";
+            bool on = !b.Disabled && getter();
             string state = Labels.Chinese ? (on ? "● 开" : "○ 关") : (on ? "● ON" : "○ OFF");
             b.Text = $"{label}  {state}";
             b.AddThemeColorOverride("font_color", on ? Hud.Good : Hud.Muted);

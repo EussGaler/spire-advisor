@@ -154,8 +154,16 @@ public sealed class FrameSource
             Encoder.Options.KnownDrawPositions = false;
             d.Episode?.DrawKnowledge.Clear();
         }
+        ConfigureView(Encoder.Options, d);
         Encoder.EncodeDecision(d, episodeId, stepId, autoSteps);
         return Encoder.Payload.ToArray();
+    }
+
+    private static void ConfigureView(EncoderOptions options, Decision d)
+    {
+        bool multiplayer = MultiplayerDisplay.IsMultiplayer(d.Episode!.Run);
+        options.ViewMode = multiplayer ? 1 : 0;
+        options.ViewSeat = multiplayer ? d.ActingSeat : -1;
     }
 
     /// <summary>A content hash of a frame without the words that change between identical states (episode, step, auto steps, host time).</summary>

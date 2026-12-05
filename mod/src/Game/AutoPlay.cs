@@ -155,9 +155,17 @@ public sealed class AutoPlay
         // Always remember the player's actual character & ascension even before F10 Auto-Play is turned on,
         // so Auto-Restart ("AUTO" / -1) seamlessly continues the same character & ascension after game over.
         RunState? observedRun = RunManager.Instance.DebugOnlyGetState();
+        if (MultiplayerDisplay.IsMultiplayer(observedRun))
+        {
+            Enabled = false;
+            ResetPending();
+            _hasMousePos = false;
+            _lastClearedHoverControl = null;
+            return;
+        }
         if (observedRun != null && observedRun.Players.Count > 0)
         {
-            string? entry = observedRun.Players[0].Character?.Id.Entry;
+            string? entry = MultiplayerDisplay.LocalPlayer(observedRun)?.Character?.Id.Entry;
             if (!string.IsNullOrWhiteSpace(entry))
             {
                 _lastRunCharacter = entry.ToUpperInvariant();
@@ -342,7 +350,7 @@ public sealed class AutoPlay
         }
 
         ScanResult? scan = loop.LastScan;
-        if (scan == null || scan.State is ScanState.NoRun or ScanState.Multiplayer or ScanState.Busy)
+        if (scan == null || scan.State is ScanState.NoRun or ScanState.LocalPlayerUnavailable or ScanState.Busy)
         {
             _pendingSig = 0;
             return;
