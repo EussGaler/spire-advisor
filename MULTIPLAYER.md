@@ -1,7 +1,13 @@
 # Multiplayer display branch
 
-This branch adds local-player multiplayer advice to upstream SpireAdvisor v1.7.4.
-The mod version is **1.7.4.1**; the bundled inference server remains upstream 1.7.4.
+This branch adds local-player multiplayer advice to upstream SpireAdvisor v1.9.0 for STS2 v0.115.0.
+The mod version is **1.9.0.1**; the bundled inference server remains upstream 1.9.0.
+
+The 2026-12-16 update includes the upstream save-handle, port selection, shop animation,
+Calc6r6 and UI fixes. The six v2.2 weight files are unchanged and remain compatible.
+The multiplayer patch is retained across the new language/layout rebuild paths.
+Validation for this update: 61 server tests passed (8 external-checkpoint/native-reference tests skipped),
+all 776 real-weight synthetic multiplayer cases passed, and the C# local-seat/automation/chest/recovery checks passed.
 
 ## Behavior
 
@@ -37,7 +43,7 @@ The checks do not require a second Steam account or another person:
 ```powershell
 dotnet run --project tests/MultiplayerChecks/MultiplayerChecks.csproj -c Release `
   -p:GameDataDir="<GameDir>/data_sts2_windows_x86_64"
-python -B server/tests/test_server.py
+python -B -m pytest server/tests -q
 python -B server/tests/test_multiplayer_models.py `
   --models-dir "<your models directory>" --vocab-dir vocab
 ```
@@ -49,7 +55,7 @@ entry points. Additional checks cover chest opening, multiple relic choices, res
 and observation fault injection/recovery. No game UI actions are executed by these checks.
 
 The optional Python smoke check uses real six-role weights with synthetic observations: **776 cases**
-with the v2.2 weights and v0.114.0 catalog. These include the original 108 map/combat seat cases,
+with the v2.2 weights and the current v0.115.0-compatible catalog (unchanged model IDs). These include the original 108 map/combat seat cases,
 all 43 multiplayer-only/ally-target card definitions, all 102 Ancient relics including Neow choices,
 15 shared/Ancient event definitions with votes, and chest opening/voting/awarded/empty snapshots.
 Dynamic Ancient option keys also exercise the live encoder's unknown-key fallback.

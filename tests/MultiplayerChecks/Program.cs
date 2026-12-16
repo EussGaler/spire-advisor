@@ -94,6 +94,7 @@ try
     foreach (int count in new[] { 2, 3, 4 })
     {
         RunState run = MakeRun(count);
+        Set(run, "<GameMode>k__BackingField", GameMode.Standard);
         stateField.SetValue(RunManager.Instance, run);
         for (int seat = 0; seat < count; seat++)
         {
@@ -117,6 +118,11 @@ try
             if (Assist.Applied != applied || Assist.Running) throw new Exception("Assist ran in multiplayer");
             var loop = (AdvisorLoop)RuntimeHelpers.GetUninitializedObject(typeof(AdvisorLoop));
             if (loop.AssistTop()) throw new Exception("F9 entry point accepted a multiplayer action");
+            var mode = typeof(AdvisorLoop).GetMethod("CurrentRunGameModeEnum", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            if ((GameMode)mode.Invoke(loop, null)! != GameMode.Standard)
+                throw new Exception("Multiplayer mode was dropped during Standard/Dread model selection");
+            var inRun = typeof(AdvisorLoop).GetMethod("IsInRun", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            if (!(bool)inRun.Invoke(loop, null)!) throw new Exception("Native top-bar win rate is hidden in multiplayer");
             var auto = new AutoPlay(new Config { AutoplayEnabled = true, AutoplayAutoRestart = true });
             auto.Tick(null!, 1000);
             if (auto.Enabled || auto.IsRestarting) throw new Exception("F10 or auto-restart remained enabled in multiplayer");
